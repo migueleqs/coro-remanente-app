@@ -1,48 +1,15 @@
 import { useState, useEffect } from 'react';
+import { Routes, Route, useNavigate } from 'react-router-dom';
 import './App.css';
-import VistaCancion from './components/VistaCancion';
 import VistaCarpeta from './components/VistaCarpeta';
+import DetalleCancion from './components/DetalleCancion';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
-function App() {
-  // 1. Estados (memoria) para los datos y los filtros
-  const [alabanzas, setAlabanzas] = useState([]);
-  const [busqueda, setBusqueda] = useState('');
-  const [categoria, setCategoria] = useState('');
-  const [tonalidad, setTonalidad] = useState('');
-  const [cargando, setCargando] = useState(true);
-  const [cancionSeleccionada, setCancionSeleccionada] = useState(null);
-  const [vista, setVista] = useState('inicio'); // 'inicio' | 'cancionero' | 'carpeta'
+// 1. Pantalla de Inicio (Menú Principal)
+function MenuInicio() {
+  const navigate = useNavigate();
 
-  // 2. Efecto: se ejecuta al cargar la página y cada vez que cambia un filtro
-  useEffect(() => {
-    const obtenerAlabanzas = async () => {
-      setCargando(true);
-      try {
-        // Construimos la URL con los filtros dinámicos (ej: ?categoria=corito&tonalidad=G)
-        const params = new URLSearchParams();
-        if (busqueda) params.append('search', busqueda);
-        if (categoria) params.append('categoria', categoria);
-        if (tonalidad) params.append('tonalidad', tonalidad);
-
-        const url = `${API_URL}/api/alabanzas/?${params.toString()}`
-        
-        // Llamamos a tu API de Django
-        const respuesta = await fetch(url);
-        const datos = await respuesta.json();
-        setAlabanzas(datos);
-      } catch (error) {
-        console.error('Error al conectar con Django:', error);
-      } finally {
-        setCargando(false);
-      }
-    };
-
-    obtenerAlabanzas();
-  }, [busqueda, categoria, tonalidad]); // <-- Se vuelve a ejecutar si alguno de estos cambia
-  // 1. Pantalla de Inicio (Menú Principal)
-if (vista === 'inicio') {
   return (
     <div className="contenedor menu-inicio">
       <header className="header">
@@ -52,7 +19,7 @@ if (vista === 'inicio') {
       </header>
 
       <div className="menu-botones">
-        <button className="btn-menu" onClick={() => setVista('cancionero')}>
+        <button className="btn-menu" onClick={() => navigate('/cancionero')}>
           <span className="btn-menu-icono">🎸</span>
           <div>
             <h2>Cancionero con Acordes</h2>
@@ -60,7 +27,7 @@ if (vista === 'inicio') {
           </div>
         </button>
 
-        <button className="btn-menu" onClick={() => setVista('carpeta')}>
+        <button className="btn-menu" onClick={() => navigate('/carpeta')}>
           <span className="btn-menu-icono">📁</span>
           <div>
             <h2>Carpeta del Coro</h2>
@@ -72,34 +39,48 @@ if (vista === 'inicio') {
   );
 }
 
-// 2. Vista Carpeta del Coro
-if (vista === 'carpeta') {
-  return (
-    <div className="contenedor">
-      <VistaCarpeta onVolver={() => setVista('inicio')} />
-    </div>
-  );
-}
-  if (cancionSeleccionada) {
-  return (
-    <div className="contenedor">
-      <VistaCancion
-        cancion={cancionSeleccionada}
-        onVolver={() => setCancionSeleccionada(null)}
-      />
-    </div>
-  );
-}
+// 2. Vista del Cancionero (Lista y Filtros)
+function ListaCancionero() {
+  const navigate = useNavigate();
+  const [alabanzas, setAlabanzas] = useState([]);
+  const [busqueda, setBusqueda] = useState('');
+  const [categoria, setCategoria] = useState('');
+  const [tonalidad, setTonalidad] = useState('');
+  const [cargando, setCargando] = useState(true);
+
+  useEffect(() => {
+    const obtenerAlabanzas = async () => {
+      setCargando(true);
+      try {
+        const params = new URLSearchParams();
+        if (busqueda) params.append('search', busqueda);
+        if (categoria) params.append('categoria', categoria);
+        if (tonalidad) params.append('tonalidad', tonalidad);
+
+        const url = `${API_URL}/api/alabanzas/?${params.toString()}`;
+        const respuesta = await fetch(url);
+        const datos = await respuesta.json();
+        setAlabanzas(datos);
+      } catch (error) {
+        console.error('Error al conectar con Django:', error);
+      } finally {
+        setCargando(false);
+      }
+    };
+
+    obtenerAlabanzas();
+  }, [busqueda, categoria, tonalidad]);
 
   return (
     <div className="contenedor">
-      <button className="btn-volver" onClick={() => setVista('inicio')}>
-  ← Volver al inicio
-</button>
-     <header className="header">
+      <button className="btn-volver" onClick={() => navigate('/')}>
+        ← Volver al inicio
+      </button>
+
+      <header className="header">
         <img src="/logo.png" alt="Logo Coro Remanente" className="header-logo" />
         <p>Acordes y Alabanzas</p>
-    </header>
+      </header>
 
       {/* Panel de Buscador y Filtros */}
       <section className="filtros">
@@ -155,11 +136,13 @@ if (vista === 'carpeta') {
           <p className="mensaje">No se encontraron alabanzas con esos filtros.</p>
         ) : (
           alabanzas.map((cancion) => (
-           <div
+            <div
               key={cancion.id}
               className="tarjeta"
-              onClick={() => setCancionSeleccionada(cancion)}
->
+              onClick={() =>
+                navigate(`/cancionero/${cancion.id}`, { state: { cancion } })
+              }
+            >
               <div className="tarjeta-info">
                 <h3>
                   {cancion.numero_himno ? `#${cancion.numero_himno} - ` : ''}
@@ -173,6 +156,26 @@ if (vista === 'carpeta') {
         )}
       </main>
     </div>
+  );
+}
+
+// 3. Enrutador Principal
+function App() {
+  return (
+    <Routes>
+      <Route path="/" element={<MenuInicio />} />
+      <Route path="/cancionero" element={<ListaCancionero />} />
+      <Route path="/cancionero/:id" element={<DetalleCancion tipo="alabanza" />} />
+      <Route
+        path="/carpeta"
+        element={
+          <div className="contenedor">
+            <VistaCarpeta />
+          </div>
+        }
+      />
+      <Route path="/carpeta/:id" element={<DetalleCancion tipo="carpeta" />} />
+    </Routes>
   );
 }
 

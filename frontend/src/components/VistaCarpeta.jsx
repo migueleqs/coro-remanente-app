@@ -1,15 +1,15 @@
 import { useState, useEffect } from 'react';
-import VistaCancion from './VistaCancion';
+import { useNavigate } from 'react-router-dom';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000';
 
-function VistaCarpeta({ onVolver }) {
+function VistaCarpeta() {
   const [items, setItems] = useState([]);
   const [busqueda, setBusqueda] = useState('');
   const [categoria, setCategoria] = useState('');
   const [tono, setTono] = useState('');
   const [cargando, setCargando] = useState(true);
-  const [itemSeleccionado, setItemSeleccionado] = useState(null);
+  const navigate = useNavigate();
 
   useEffect(() => {
     const obtenerCarpeta = async () => {
@@ -45,27 +45,9 @@ function VistaCarpeta({ onVolver }) {
     return acc;
   }, {});
 
-  if (itemSeleccionado) {
-  const cancionAdaptada = {
-    titulo: itemSeleccionado.titulo,
-    categoria_nombre: itemSeleccionado.categoria_nombre,
-    tonalidad: itemSeleccionado.tono_hombre
-      ? itemSeleccionado.tono_hombre.split(' - ')[0]
-      : '',
-    letra_acordes: itemSeleccionado.letra_acordes,
-  };
-
-  return (
-    <VistaCancion
-      cancion={cancionAdaptada}
-      onVolver={() => setItemSeleccionado(null)}
-    />
-  );
-}
-
   return (
     <div className="vista-carpeta">
-      <button className="btn-volver" onClick={onVolver}>
+      <button className="btn-volver" onClick={() => navigate('/')}>
         ← Volver al inicio
       </button>
 
@@ -112,7 +94,7 @@ function VistaCarpeta({ onVolver }) {
         </div>
       </section>
 
-    {/* Lista Compacta Agrupada */}
+      {/* Lista Compacta Agrupada */}
       <main className="carpeta-grupos">
         {cargando ? (
           <p className="mensaje">Cargando carpeta...</p>
@@ -126,22 +108,36 @@ function VistaCarpeta({ onVolver }) {
                 <span className="carpeta-contador">{canciones.length}</span>
               </div>
 
-              {canciones.map((item) => {
-  const tieneLetra = Boolean(item.letra_acordes && item.letra_acordes.trim());
-  return (
-    <li
-      key={item.id}
-      className={`carpeta-fila ${tieneLetra ? 'clicable' : ''}`}
-      onClick={() => tieneLetra && setItemSeleccionado(item)}
-    >
-      <span>{item.titulo}</span>
-      <div className="carpeta-fila-derecha">
-        {item.es_nuevo && <span className="badge-nuevo">NUEVO</span>}
-        {tieneLetra && <span className="icono-abrir">›</span>}
-      </div>
-    </li>
-  );
-})}
+              <ul className="carpeta-lista-compacta">
+                {canciones.map((item) => {
+                  const tieneLetra = Boolean(item.letra_acordes && item.letra_acordes.trim());
+                  return (
+                    <li
+                      key={item.id}
+                      className={`carpeta-fila ${tieneLetra ? 'clicable' : ''}`}
+                      onClick={() => {
+                        if (!tieneLetra) return;
+                        navigate(`/carpeta/${item.id}`, {
+                          state: {
+                            cancion: {
+                              titulo: item.titulo,
+                              categoria_nombre: item.categoria_nombre,
+                              tonalidad: item.tono_hombre ? item.tono_hombre.split(' - ')[0] : '',
+                              letra_acordes: item.letra_acordes,
+                            },
+                          },
+                        });
+                      }}
+                    >
+                      <span>{item.titulo}</span>
+                      <div className="carpeta-fila-derecha">
+                        {item.es_nuevo && <span className="badge-nuevo">NUEVO</span>}
+                        {tieneLetra && <span className="icono-abrir">›</span>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ))
         )}
