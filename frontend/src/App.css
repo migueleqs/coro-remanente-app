@@ -1,0 +1,418 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #114d51;
+  color: #f5f5f5;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.contenedor {
+  max-width: 600px; /* Tamaño ideal para celular y tablet */
+  margin: 0 auto;
+  padding: 40px 16px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.header-logo {
+  max-width: 400px; /* Ajusta este tamaño si lo quieres más grande o más chico */
+  height: auto;
+  margin-bottom: 10px;
+}
+
+.header h1 {
+  font-size: 1.6rem;
+  margin-bottom: 4px;
+  letter-spacing: 0.5px;
+}
+
+.header p {
+  color: #ffffff;
+  font-size: 1.5rem;
+}
+.filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.input-busqueda,
+.select-filtro {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background-color: #1e1e1e;
+  color: #dd6718;
+  font-size: 1rem;
+}
+
+.selects-fila {
+  display: flex;
+  gap: 50px;
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+
+
+/* Estilos para la tarjeta de cada canción */
+.tarjeta {
+  display: flex;
+  justify-content: space-between;
+  text-transform: capitalize;
+  align-items: center;
+  background-color: #232729;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #544848;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+/* Efecto hover para borde la tarjeta */
+.tarjeta:hover {
+  border-color: #dd6718;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+/*Margenes y tamaño rirulo tarjeta*/
+.tarjeta-info{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Empuja todo a la izquierda */
+  text-align: left;        /* Alinea el texto del título a la izquierda */
+  gap: 8px;                 /* Espacio entre el título y la categoría */
+}
+
+.badge-categoria {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: #e3e3e3;
+  background-color: #114d51;
+  padding: 2px 10px;
+  border-radius: 10px;
+}
+
+.badge-tono {
+  background-color: #dd6718;
+  color: #121212;
+  font-weight: bold;
+  font-size: 1.1rem;
+  min-width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.mensaje {
+  text-align: center;
+  color: #888;
+  margin-top: 30px;
+}
+
+/* Vista de Canción */
+.vista-cancion {
+  text-align: left;
+}
+
+.btn-volver {
+  background: semi-transparent;
+  border: 1px solid #444;
+  color: #fff;
+  padding: 8px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+
+.cancion-header {
+  text-align: center; /* Centra el título */
+  font-size: 1.6rem;
+  margin-bottom: 16px;
+}
+
+.cancion-meta {
+  display: flex;
+  justify-content: flex-start; /* Centra la categoría y el link */
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.btn-link {
+  color: #f59e0b;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+/* Barra fija de herramientas */
+.barra-controles {
+  position: sticky;
+  top: 0;
+  background-color: #1a1a1a;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;        /* <-- Separa siempre ambos grupos */
+  flex-wrap: wrap;  /* <-- Si en un celular chico aparece "Original", baja ordenado */
+  margin-bottom: 24px;
+  z-index: 10;
+}
+
+.control-grupo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-grupo button {
+  background-color: #2c2c2c;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.control-grupo button:hover {
+  background-color: #f59e0b;
+  color: #121212;
+}
+
+.tono-display {
+  font-size: 0.95rem;
+}
+
+/* Renderizado ChordPro */
+.letra-contenedor {
+  line-height: 1.5;
+  padding-bottom: 60px;
+}
+
+.linea-vacia {
+  height: 20px;
+}
+
+.linea-cancion {
+  display: flex;
+  flex-wrap: wrap; /* Permite que en celular baje de línea sin descuadrar los acordes */
+  align-items: flex-end;
+  margin-bottom: 8px;
+}
+
+.bloque-acorde {
+  display: inline-flex;
+  flex-direction: column;
+}
+
+.acorde {
+  color: #f59e0b; /* Naranjo para que destaque igual que tus botones */
+  font-weight: bold;
+  font-size: 0.9em;
+  min-height: 1.2em;
+  padding-right: 6px;
+}
+
+.texto-letra {
+  white-space: pre-wrap; /* Respeta los espacios entre palabras */
+}
+
+.select-filtro {
+  flex: 1; /* Hace que ambos ocupen el mismo ancho en PC */
+}
+
+@media (max-width: 400px) {
+  .selects-fila {
+    flex-direction: column; /* En celular se ponen uno arriba del otro */
+    gap: 6px; /* Más pegaditos en vertical */
+  }
+}
+
+/* Menú Inicial */
+.menu-inicio {
+  min-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.menu-botones {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.btn-menu {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  background-color: #1e1e1e;
+  border: 1px solid #333;
+  color: #fff;
+  padding: 20px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: transform 0.15s, border-color 0.15s;
+}
+
+.btn-menu:hover {
+  border-color: #f59e0b;
+  transform: translateY(-2px);
+}
+
+.btn-menu-icono {
+  font-size: 2rem;
+}
+
+.btn-menu h2 {
+  font-size: 1.15rem;
+  margin-bottom: 4px;
+}
+
+.btn-menu p {
+  font-size: 0.85rem;
+  color: #a0a0a0;
+}
+
+/* Tarjetas de la Carpeta */
+.tarjeta-carpeta {
+  cursor: default;
+}
+
+.badge-nuevo {
+  background-color: #f59e0b;
+  color: #121212;
+  font-size: 0.65rem;
+  font-weight: bold;
+  padding: 2px 6px;
+  border-radius: 4px;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.tonos-carpeta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.tono-tag {
+  background-color: #f59e0b;
+  color: #121212;
+  font-size: 0.8rem;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.tono-mujer {
+  background-color: #2a2a2a;
+  color: #f59e0b;
+  border: 1px solid #f59e0b;
+}
+
+/* Vista Compacta tipo Word para la Carpeta del Coro */
+.carpeta-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  text-align: left;
+}
+
+.carpeta-grupo {
+  background-color: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.carpeta-grupo-header {
+  background-color: #161616;
+  color: #f59e0b;
+  font-weight: bold;
+  font-size: 0.9rem;
+  padding: 10px 14px;
+  border-bottom: 1px solid #333;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.carpeta-contador {
+  background-color: #2c2c2c;
+  color: #ccc;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.carpeta-lista-compacta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.carpeta-fila {
+  padding: 8px 14px;
+  font-size: 0.92rem;
+  border-bottom: 1px solid #2a2a2a;
+  display: flex;
+  justify-content: space-between;
+  align-items: left;
+  gap: 8px;
+}
+
+.carpeta-fila:last-child {
+  border-bottom: none;
+}
+
+.carpeta-fila:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02); /* Rayado sutil para leer más rápido */
+}
+
+.carpeta-fila.clicable {
+  cursor: pointer;
+}
+
+.carpeta-fila.clicable:hover {
+  background-color: rgba(245, 158, 11, 0.1);
+}
+
+.carpeta-fila-derecha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.icono-abrir {
+  color: #f59e0b;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
