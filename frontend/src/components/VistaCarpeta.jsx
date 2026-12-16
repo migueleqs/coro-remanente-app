@@ -20,7 +20,7 @@ function VistaCarpeta({ onVolver }) {
         if (categoria) params.append('categoria', categoria);
         if (tono) params.append('tono_hombre', tono);
 
-        const url = `http://127.0.0.1:8000/api/carpeta/?${params.toString()}`;
+        const url = `${API_URL}/api/carpeta/?${params.toString()}`;
         const respuesta = await fetch(url);
         const datos = await respuesta.json();
         setItems(datos);
